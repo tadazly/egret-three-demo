@@ -1,0 +1,77 @@
+<header>
+  <h1 data-msg="inspector">Scene Inspector</h1>
+  <button
+    class="close"
+    data-aria="closeInspector"
+    aria-label="Close inspector"
+    title="Close inspector (Esc)"
+  >
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
+      <path d="M5 5l14 14M5 19L19 5" />
+    </svg>
+  </button>
+</header>
+<nav data-aria="inspectorTabs" aria-label="Inspector tabs">
+  <button aria-pressed="true" data-msg="structure">Structure</button>
+  <button aria-pressed="false" data-msg="source">Source</button>
+</nav>
+<div class="structure">
+  <dl class="stats">
+    <div>
+      <dt>FPS</dt>
+      <dd>—</dd>
+    </div>
+    <div>
+      <dt data-msg="interval">Frame interval</dt>
+      <dd>—</dd>
+    </div>
+    <div>
+      <dt data-msg="drawCalls">Draw calls</dt>
+      <dd>—</dd>
+    </div>
+    <div>
+      <dt data-msg="triangles">Triangles</dt>
+      <dd>—</dd>
+    </div>
+    <div>
+      <dt data-msg="views">Visible views</dt>
+      <dd>—</dd>
+    </div>
+    <div>
+      <dt data-msg="instances">Instances</dt>
+      <dd>—</dd>
+    </div>
+  </dl>
+  <section>
+    <h2 data-msg="display">Display</h2>
+    <div class="switches"></div>
+  </section>
+  <section>
+    <h2 data-msg="objects">Scene objects</h2>
+    <p class="description"></p>
+    <div class="parts"></div>
+  </section>
+</div>
+<div class="source" hidden>
+  <div class="files">
+    <select data-aria="sourceFile" aria-label="Source file"></select>
+    <button disabled>Copy</button>
+  </div>
+  <select data-aria="snippet" aria-label="Code snippet" class="sections" hidden></select>
+  <pre tabindex="0"><code></code></pre>
+  <a target="_blank" rel="noopener noreferrer"></a>
+</div>
+<footer>
+  <span>E3A 0.4.1 · Three.js r187</span>
+  <a target="_blank" rel="noopener noreferrer" href="./credits.html" data-msg="credits"
+    >Credits and licenses ↗</a
+  >
+</footer>

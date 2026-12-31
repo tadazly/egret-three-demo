@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.glb binary
+*.webp binary
+*.wasm binary
+src/types/*.d.ts -text linguist-vendored
+public/vendor/** -text linguist-vendored
+public/draco/** -text linguist-vendored
+vendor/egret-three-adapter/** -text linguist-vendored
+public/vendor/LICENSE-Egret.md whitespace=cr-at-eol
+vendor/egret-three-adapter/index.js whitespace=cr-at-eol
+vendor/egret-three-adapter/LICENSE-Egret.md whitespace=cr-at-eol

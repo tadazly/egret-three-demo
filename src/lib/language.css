@@ -1,0 +1,52 @@
+.language-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  height: 2.5em;
+  min-width: 5.5em;
+  border-radius: 0.65em;
+  font:
+    600 15px/1 'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: #24395e;
+}
+.language-picker:hover,
+.language-picker:focus-within {
+  color: #195eff;
+  background: #f0f5ff;
+}
+.language-picker:has(:focus-visible) {
+  outline: 2px solid #195eff;
+}
+.language-picker svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.language-picker .caret {
+  width: 0.7em;
+  height: 0.7em;
+  color: #627395;
+}
+.language-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font:
+    15px 'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+  color: #102149;
+  background: white;
+}

@@ -1,0 +1,98 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family: Inter, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #102149;
+  --accent: #195eff;
+  --border: #e5e9f1;
+}
+body {
+  margin: 0;
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+  background: #f3f6fb;
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+#app {
+  container-type: inline-size;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  height: 100%;
+}
+#app .language-picker {
+  position: absolute;
+  top: 2.3611cqw;
+  right: 11.9%;
+  transform: translateY(-50%);
+  font-size: clamp(11px, 1.11cqw, 19px);
+}
+.egret-player {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+canvas {
+  display: block;
+  touch-action: none;
+}
+#status {
+  position: absolute;
+  inset: max(4vw, 60px) 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 15px;
+  color: #4a6082;
+  pointer-events: none;
+}
+#status::before {
+  content: '';
+  width: 26px;
+  height: 26px;
+  border: 3px solid #d7e3f8;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: load 0.8s linear infinite;
+}
+#status:has(button:not([hidden]))::before {
+  display: none;
+}
+#status button {
+  background: var(--accent);
+  border-radius: 9px;
+  padding: 9px 20px;
+  color: white;
+  pointer-events: auto;
+}
+@keyframes load {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#inspector {
+  width: clamp(322px, 27vw, 440px);
+  background: white;
+  border-left: 1px solid var(--border);
+}

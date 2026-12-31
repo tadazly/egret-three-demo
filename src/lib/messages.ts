@@ -1,0 +1,143 @@
+import type { Phrase } from './language'
+
+export const msg = {
+  // 导航与运行状态
+  robot: { en: 'Robot Stage', zh: '机器人剧场' },
+  tokyo: { en: 'Mini Tokyo', zh: '迷你东京' },
+  fox: { en: 'Fox Gallery', zh: '狐狸图鉴' },
+  shoe: { en: 'Shoe Colors', zh: '球鞋配色' },
+  inspect: { en: 'Inspect', zh: '拆解' },
+  pageDescription: {
+    en: 'Examples of Three.js models and Egret controls sharing a WebGL2 canvas with E3A.',
+    zh: '使用 E3A 在同一张 WebGL2 画布上渲染 Three.js 模型和 Egret 控件。',
+  },
+  canvasLabel: {
+    en: 'E3A examples. Press 1 to 4 to switch scenes and D to toggle the inspector.',
+    zh: 'E3A 示例。数字键 1 到 4 切换场景，D 打开或关闭拆解面板。',
+  },
+  starting: { en: 'Starting E3A…', zh: '正在启动 E3A…' },
+  retry: { en: 'Retry', zh: '重新加载' },
+  euiFailed: {
+    en: 'EUI failed to load. Check your connection and try again.',
+    zh: 'EUI 加载失败，请检查网络连接。',
+  },
+  contextLost: { en: 'WebGL context lost. Restoring…', zh: '图形上下文已丢失，正在恢复…' },
+  webglFailed: {
+    en: 'Graphics initialization failed. Check that your browser supports WebGL2.',
+    zh: '图形初始化失败，请检查浏览器是否支持 WebGL2。',
+  },
+  startupFailed: {
+    en: 'Could not start E3A. Reload the page to try again.',
+    zh: '启动失败，请重新加载页面。',
+  },
+
+  // 机器人剧场
+  stageControls: { en: 'Stage Controls', zh: '舞台控制' },
+  preview: { en: 'Action Preview', zh: '动作预览' },
+  showPreview: { en: 'Preview', zh: '动作预览' },
+  playOnStage: { en: 'Play on Stage', zh: '在舞台播放' },
+  rotate: { en: 'Drag to rotate', zh: '拖动调整视角' },
+  reset: { en: 'Reset view', zh: '恢复初始视角' },
+  dance: { en: 'Dance', zh: '跳舞' },
+  jump: { en: 'Jump', zh: '跳跃' },
+  run: { en: 'Run', zh: '奔跑' },
+  walk: { en: 'Walk', zh: '行走' },
+  thumbsUp: { en: 'Thumbs up', zh: '点赞' },
+  wave: { en: 'Wave', zh: '挥手' },
+  nod: { en: 'Nod', zh: '点头' },
+  shake: { en: 'Shake head', zh: '摇头' },
+  idle: { en: 'Idle', zh: '待机' },
+  robotInfo: {
+    en: 'The stage and preview play separate animations from one model file.',
+    zh: '主舞台和预览共用一个模型文件，各自播放动画。',
+  },
+  stage: { en: 'Stage', zh: '舞台' },
+  actionPanel: { en: 'Action panel', zh: '动作面板' },
+  modelPreview: { en: 'Model preview', zh: '模型预览' },
+
+  // 迷你东京
+  tram: { en: 'Tram', zh: '电车' },
+  tramTitle: { en: 'Tram', zh: '有轨电车' },
+  roof: { en: 'Rooftop cat', zh: '屋顶招财猫' },
+  tramInfo: { en: 'The camera follows the tram.', zh: '镜头跟随电车移动。' },
+  roofInfo: { en: 'The marker faces the camera.', zh: '屋顶标记始终朝向镜头。' },
+  overview: { en: 'Back to overview', zh: '返回全景' },
+  tokyoInfo: {
+    en: 'The tram marker moves with the tram. The rooftop marker stays in place.',
+    zh: '电车标牌随电车移动，屋顶标记的位置固定。',
+  },
+  city: { en: 'City block', zh: '东京街区' },
+  tramMarker: { en: 'Tram marker', zh: '电车标牌' },
+  roofMarker: { en: 'Rooftop marker', zh: '屋顶标记' },
+  playback: { en: 'Playback', zh: '播放控制' },
+
+  // 狐狸图鉴
+  survey: { en: 'Survey', zh: '观察' },
+  stroll: { en: 'Walk', zh: '慢走' },
+  turnFox: { en: 'Drag to rotate', zh: '拖动旋转' },
+  count: { en: 'Count', zh: '实例' },
+  foxInfo: {
+    en: 'Only models in visible cards update their animations as you scroll.',
+    zh: '滚动图鉴时，只有可见卡片中的模型会更新动画。',
+  },
+  cards: { en: 'Card list', zh: '横向图鉴' },
+  skeleton: { en: 'Skeletal animation', zh: '骨骼动画' },
+  instanceCount: { en: 'Instance count', zh: '实例数量' },
+
+  // 球鞋配色
+  single: { en: 'Single view', zh: '单窗查看' },
+  compare: { en: 'Compare', zh: '双窗对比' },
+  unlink: { en: 'Unlink views', zh: '取消同步' },
+  link: { en: 'Link views', zh: '同步视角' },
+  resetView: { en: 'Reset view', zh: '重置视角' },
+  soft: { en: 'Soft', zh: '柔光' },
+  day: { en: 'Daylight', zh: '日光' },
+  neon: { en: 'Neon', zh: '霓虹' },
+  shoeInfo: {
+    en: 'Both views share geometry and textures. You can select a different material variant for each view.',
+    zh: '两个视图共享几何数据和纹理，可分别选择配色。',
+  },
+  shoeA: { en: 'Shoe A', zh: '球鞋 A' },
+  shoeB: { en: 'Shoe B', zh: '球鞋 B' },
+  variants: { en: 'Material variants', zh: '材质变体' },
+  lights: { en: 'Lighting', zh: '灯光预设' },
+  linked: { en: 'Linked views', zh: '视角联动' },
+
+  // 场景拆解
+  inspector: { en: 'Scene Inspector', zh: '场景拆解' },
+  closeInspector: { en: 'Close inspector', zh: '关闭拆解面板' },
+  inspectorTabs: { en: 'Inspector tabs', zh: '拆解内容' },
+  structure: { en: 'Structure', zh: '结构' },
+  source: { en: 'Source', zh: '源码' },
+  interval: { en: 'Frame interval', zh: '帧间隔' },
+  drawCalls: { en: 'Draw calls', zh: '绘制调用' },
+  triangles: { en: 'Triangles', zh: '三角形' },
+  views: { en: 'Visible views', zh: '可见视图' },
+  instances: { en: 'Instances', zh: '模型实例' },
+  display: { en: 'Display', zh: '显示' },
+  objects: { en: 'Scene objects', zh: '场景结构' },
+  three: { en: 'Three.js scene', zh: 'Three.js 场景' },
+  hud: { en: 'Screen UI', zh: '屏幕 UI' },
+  space: { en: 'World-space UI', zh: '空间 UI' },
+  depth: { en: 'Depth test', zh: '深度测试' },
+  borders: { en: 'Viewport outlines', zh: '视口边界' },
+  credits: { en: 'Credits and licenses', zh: '素材与许可' },
+
+  // 代码浏览
+  sourceFile: { en: 'Source file', zh: '源码文件' },
+  snippet: { en: 'Code snippet', zh: '代码片段' },
+  copy: { en: 'Copy', zh: '复制' },
+  copied: { en: 'Copied', zh: '已复制' },
+  manualCopy: { en: 'Copy manually', zh: '请手动复制' },
+  readCode: { en: 'Loading source…', zh: '读取中…' },
+  readFailed: {
+    en: 'Could not load the source. Switch to another file, then switch back.',
+    zh: '源码读取失败，请先切换到其他文件，再切换回来。',
+  },
+  fullFile: { en: 'Full file', zh: '完整文件' },
+  shared: { en: 'Shared', zh: '公共' },
+  reference: { en: 'Reference', zh: '参考' },
+  blending: { en: 'Animation blending', zh: '动画混合' },
+  keyframes: { en: 'Keyframe animation', zh: '关键帧动画' },
+  foxGlb: { en: 'Fox.glb', zh: 'Fox.glb' },
+} as const satisfies Record<string, Phrase>

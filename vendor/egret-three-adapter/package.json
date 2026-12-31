@@ -1,0 +1,22 @@
+{
+  "name": "egret-three-adapter",
+  "version": "0.4.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./core": {
+      "types": "./core/index.d.ts",
+      "import": "./core.js"
+    }
+  },
+  "peerDependencies": {
+    "three": ">=0.152.2 <1"
+  }
+}

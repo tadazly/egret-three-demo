@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Examples of Three.js models and Egret controls sharing a WebGL2 canvas with E3A."
+    />
+    <link rel="icon" href="./e3a.svg" type="image/svg+xml" />
+    <title>E3A · Egret Three Adapter</title>
+  </head>
+  <body>
+    <main id="app">
+      <div
+        class="egret-player"
+        data-entry-class="Showcase"
+        data-frame-rate="60"
+        data-scale-mode="fixedWidth"
+        data-content-width="1440"
+        data-content-height="810"
+      ></div>
+      <div class="language-picker"></div>
+      <div id="status" role="status"><span>E3A…</span><button hidden>Retry</button></div>
+    </main>
+    <aside id="inspector" aria-label="Scene Inspector" hidden></aside>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

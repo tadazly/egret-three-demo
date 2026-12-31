@@ -1,0 +1,300 @@
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import { checkInspector, checkObjectSources } from './inspector.mjs'
+import { checkRecovery } from './recovery.mjs'
+import { checkLanguage } from './language.mjs'
+
+// 通过只读快照取数。所有动作走浏览器真实输入，不借助内部对象改变状态。
+const snapshot = (page) => page.evaluate(() => window.e3aState?.())
+
+async function ready(page, route, title, views, instances) {
+  await page.waitForFunction(
+    ({ route, views }) => {
+      const s = window.e3aState?.()
+      return s?.route === route && s.ready && s.views === views
+    },
+    { route, views },
+  )
+  const state = await snapshot(page)
+  assert.equal(await page.title(), title + ' · E3A')
+  assert.equal(await page.locator('canvas').count(), 1, '整页应始终只有一张主画布')
+  assert.equal(await page.locator('#status').isVisible(), false, '加载提示未消失')
+  assert.equal(await page.locator('vite-error-overlay').count(), 0)
+  assert.equal(state.instances, instances, title + '模型实例数')
+  assert.equal(state.bindings, instances, title + '视图绑定未正确重置')
+  assert.deepEqual(state.unsupported, [])
+  return state
+}
+
+/** 场景坐标从导航栏下方算起。Playwright 使用 CSS 像素，不能直接使用绘图缓冲区尺寸。 */
+async function input(page) {
+  const { width, height, navHeight } = await snapshot(page)
+  const rect = await page.locator('canvas').boundingBox()
+  const point = (x, y) => [
+    rect.x + (x * rect.width) / width,
+    rect.y + ((navHeight + y) * rect.height) / (navHeight + height),
+  ]
+  return {
+    point,
+    click: (x, y) => page.mouse.click(...point(x, y)),
+    nav: (x) => page.mouse.click(...point(x, -navHeight / 2)),
+    async drag(x, y, toX, toY) {
+      await page.mouse.move(...point(x, y))
+      await page.mouse.down()
+      try {
+        await page.mouse.move(...point(toX, toY), { steps: 8 })
+      } finally {
+        await page.mouse.up()
+      }
+    },
+  }
+}
+
+async function checkRobot(page) {
+  const initial = await ready(page, 'robot', '机器人剧场', 2, 2)
+  const { click, drag } = await input(page)
+  const { card, pause, pin } = initial
+  const panel = (x, y) => click(card.x + x * card.scale, card.y + y * card.scale)
+
+  await click(pause.x, pause.y)
+  const stopped = await snapshot(page)
+  assert.ok(stopped.paused, '空间控制台应能暂停主舞台')
+  await page.waitForFunction((t) => e3aState().previewTime > t + 0.08, stopped.previewTime)
+  assert.equal((await snapshot(page)).stageTime, stopped.stageTime, '预览应在舞台暂停时独立播放')
+
+  await click(pin.x, pin.y)
+  const fixed = await snapshot(page)
+  assert.ok(fixed.pinned && fixed.paused, '固定到屏幕后应保留状态')
+  await drag(fixed.pin.x - 188, fixed.pin.y, fixed.pin.x - 88, fixed.pin.y + 6)
+  assert.equal((await snapshot(page)).yaw, fixed.yaw, '拖动控制台标题不能旋转镜头')
+  await click(fixed.faster.x, fixed.faster.y)
+  await click(fixed.pin.x, fixed.pin.y)
+  const restored = await snapshot(page)
+  assert.ok(!restored.pinned && restored.paused && restored.speed === 1.5)
+
+  await panel(297, 344) // 预览下一个动作
+  const changed = await snapshot(page)
+  assert.notEqual(changed.sample, initial.sample)
+  assert.equal(changed.action, initial.action)
+  await panel(171, 408) // 在舞台播放
+  await page.waitForFunction((t) => e3aState().stageTime > t, stopped.stageTime)
+  assert.equal((await snapshot(page)).action, changed.sample)
+  await panel(299, 34)
+  await page.waitForFunction(() => !e3aState().open && e3aState().views === 1)
+  await click(initial.width - 106, 52)
+  await page.waitForFunction(() => e3aState().open && e3aState().views === 2)
+  await drag(685, 328, 806, 350)
+  assert.notEqual((await snapshot(page)).yaw, initial.yaw)
+  await page.keyboard.press('Escape')
+  assert.equal((await snapshot(page)).yaw, initial.yaw)
+  console.log('通过  机器人双视图、独立动画、控制台固定与恢复')
+}
+
+async function checkTokyo(page) {
+  const { click, drag, nav } = await input(page)
+  await nav(641)
+  const { timeline: t, height } = await ready(page, 'tokyo', '迷你东京', 1, 1)
+  const seek = (fraction) => t.start + fraction * (t.end - t.start)
+  const train = (state) => state.markers.find((m) => m.id === 'tram')
+  await click(t.play, t.y)
+  assert.equal((await snapshot(page)).playing, false)
+  await click(t.speed, t.y)
+  assert.equal((await snapshot(page)).speed, 1.5)
+  await click(seek(0.15), t.y)
+  await page.waitForFunction(() => e3aState().markers.find((m) => m.id === 'tram').x < 600)
+  const before = train(await snapshot(page))
+  await drag(seek(0.15), t.y, seek(0.35), t.y)
+  await page.waitForFunction(
+    (x) => e3aState().markers.find((m) => m.id === 'tram').x > x + 300,
+    before.x,
+  )
+  const after = await snapshot(page)
+  assert.ok(!after.scrubbing && Math.abs(after.time / after.duration - 0.35) < 0.01)
+  const marker = train(after)
+  assert.ok(marker.hit)
+  await click(marker.x, marker.y)
+  assert.equal((await snapshot(page)).selected, 'tram')
+  await page.keyboard.press('Escape')
+
+  // 保持同一时刻，转到街区背面。标牌仍投影在画面中，但被建筑遮挡。
+  await drag(1050, 412, 525, 412)
+  await page.waitForFunction(() => {
+    const m = e3aState().markers.find((item) => item.id === 'tram')
+    return !m.hit && m.x > 500 && m.x < 650 && m.y > 0
+  })
+  const behind = train(await snapshot(page))
+  await click(behind.x, behind.y)
+  assert.equal((await snapshot(page)).selected, null)
+
+  // 关闭深度测试后，刚才的标牌应当可点。拆解面板会改变画布尺寸，要重新取坐标。
+  await page.keyboard.press('d')
+  await page.waitForFunction((h) => e3aState().height !== h, height)
+  assert.equal(train(await snapshot(page)).hit, false, '展开面板后电车仍应被遮挡')
+  const depth = page.locator('#inspector [data-key="depth"]')
+  await depth.click()
+  await page.waitForFunction(
+    () => !e3aState().layers.depth && e3aState().markers.find((m) => m.id === 'tram').hit,
+  )
+  const overlay = train(await snapshot(page))
+  const narrow = await input(page)
+  await narrow.click(overlay.x, overlay.y)
+  assert.equal((await snapshot(page)).selected, 'tram')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction((h) => e3aState().layers.depth && e3aState().height === h, height)
+  await page.keyboard.press('Escape')
+  await click(t.play, t.y)
+  await page.waitForFunction((time) => e3aState().time > time, after.time)
+  console.log('通过  东京播放、拖动时间轴、电车跟随与建筑遮挡')
+}
+
+async function checkFox(page) {
+  await page.keyboard.press('3')
+  const { height } = await ready(page, 'fox', '狐狸图鉴', 4, 6)
+  const { click, drag } = await input(page)
+  await click(218, 350)
+  await page.waitForFunction(() => e3aState().views === 5)
+  const detail = await snapshot(page)
+  assert.equal(detail.detail, 'Survey')
+  assert.equal(detail.instances, 7)
+  await click(870, height - 110)
+  await drag(620, 330, 738, 330)
+  const turned = await snapshot(page)
+  assert.equal(turned.detail, 'Run')
+  assert.ok(Math.abs(turned.yaw) > 0.5)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => e3aState().bindings === 6 && !e3aState().detail)
+
+  await click(997, height - 108) // 36 个实例
+  await page.mouse.wheel(0, 84)
+  await page.waitForFunction(() => e3aState().scroll > 220)
+  const scrolled = await snapshot(page)
+  assert.equal(scrolled.instances, 36)
+  assert.ok(scrolled.views > 1 && scrolled.views < 6, '离屏视图不应提交')
+  await drag(458, 350, 222, 350)
+  assert.ok((await snapshot(page)).scroll > scrolled.scroll + 150)
+  await click(901, height - 108)
+  assert.equal((await snapshot(page)).bindings, 6, '减少实例数量时应解除多余绑定')
+  console.log('通过  图鉴滚动裁剪、实例增减、详情动作与旋转')
+}
+
+async function checkShoe(page) {
+  await page.keyboard.press('4')
+  const initial = await ready(page, 'shoe', '球鞋配色', 2, 2)
+  const { width, height, poses } = initial
+  const { click, drag, point } = await input(page)
+  assert.deepEqual(initial.colors, ['Beach', 'Midnight'])
+  await click(width / 4 + 124, height - 54)
+  await click(width / 2 - 23, 44)
+  const styled = await snapshot(page)
+  assert.deepEqual(styled.colors, ['Street', 'Midnight'])
+  assert.equal(styled.lighting, '日光')
+
+  await drag(300, 300, 480, 330)
+  await page.waitForFunction((yaw) => e3aState().poses[0].yaw > yaw + 0.5, poses[0].yaw)
+  const linked = await snapshot(page)
+  assert.deepEqual(linked.poses[0], linked.poses[1])
+  await click(width / 2, height / 2)
+  await drag(1060, 320, 920, 320)
+  await page.waitForFunction(() => {
+    const {
+      poses: [a, b],
+      linked,
+    } = e3aState()
+    return !linked && a.yaw - b.yaw > 0.5
+  })
+  // 分离视角后按住 A 跨到 B 滚动，只允许滚轮调整 B 的缩放。
+  await page.mouse.move(...point(490, 240))
+  await page.mouse.down()
+  await page.mouse.move(...point(890, 280))
+  await page.mouse.wheel(0, -50)
+  await page.waitForFunction(() => e3aState().poses[1].zoom > 1.01)
+  const yawB = (await snapshot(page)).poses[1].yaw
+  await page.mouse.move(...point(910, 285))
+  await page.mouse.up()
+  await page.waitForFunction(() => e3aState().poses[1].zoom > 1.05)
+  assert.ok(Math.abs((await snapshot(page)).poses[1].yaw - yawB) < 0.08, '拖动不应跨窗口改变旋转目标')
+  await click(96, 44)
+  await page.waitForFunction(() => e3aState().focus === 'A' && e3aState().views === 1)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => e3aState().focus === null && e3aState().views === 2)
+  console.log('通过  球鞋独立配色、灯光、视角同步与单窗切换')
+}
+
+async function run(page, url) {
+  const failures = []
+  page.on('pageerror', (error) => failures.push(error.stack || error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') failures.push(message.text())
+  })
+  page.on('response', (response) => {
+    if (response.status() >= 400) failures.push(response.status() + ' ' + response.url())
+  })
+  page.on('requestfailed', (request) => {
+    failures.push(request.failure()?.errorText + ' ' + request.url())
+  })
+  url.searchParams.set('qa', '1')
+  url.hash = ''
+  try {
+    await page.goto(url.href)
+    const canvas = await page.waitForSelector('.egret-player canvas')
+    await checkRobot(page)
+    await checkTokyo(page)
+    await checkFox(page)
+    await checkShoe(page)
+    await page.keyboard.press('1')
+    const reset = await ready(page, 'robot', '机器人剧场', 2, 2)
+    assert.ok(!reset.paused && !reset.pinned && reset.speed === 1)
+    assert.ok(
+      await canvas.evaluate((node) => node === document.querySelector('canvas')),
+      '切换示例应复用主画布',
+    )
+    await checkInspector(page)
+    console.log('通过  拆解面板、图层、性能读数与源码展示')
+    await checkObjectSources(page)
+    console.log('通过  四个场景中全部 16 个对象的源码定位')
+    assert.deepEqual(failures, [])
+  } catch (error) {
+    console.error('失败时的场景状态', await snapshot(page).catch(() => null), failures)
+    throw error
+  }
+}
+
+// 默认使用与 GitHub Pages 相同的项目子路径，开发时可用 E3A_URL 指向已有服务。
+let server, browser
+try {
+  let address = process.env.E3A_URL
+  if (!address) {
+    assert.ok(existsSync(new URL('../dist/index.html', import.meta.url)), '请先运行 npm run build')
+    server = await preview({
+      root: fileURLToPath(new URL('../', import.meta.url)),
+      base: '/egret-three-demo/',
+      appType: 'mpa', // 缺失的静态资源必须产生 HTTP 404，不能回退到首页。
+      preview: { host: '127.0.0.1', port: 0, strictPort: true, open: false },
+    })
+    address = server.resolvedUrls.local[0]
+  }
+  browser = await chromium.launch({
+    channel: process.env.BROWSER ?? 'chrome',
+    args: ['--enable-unsafe-swiftshader'],
+  })
+  const page = await browser.newPage({
+    locale: 'zh-CN',
+    viewport: { width: 1280, height: 720 },
+    deviceScaleFactor: 1.25,
+  })
+  page.setDefaultTimeout(15_000)
+  await run(page, new URL(address))
+  console.log('通过  切换回收、画布复用、页面与网络错误检查')
+  await page.close()
+  await checkRecovery(browser, address)
+  await checkLanguage(browser, address)
+} finally {
+  try {
+    await browser?.close()
+  } finally {
+    await server?.close()
+  }
+}
