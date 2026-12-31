@@ -4,6 +4,7 @@ import type { Adapter } from 'egret-three-adapter'
 import type { Demo, Layers, Part } from './lib/demo'
 import { navHeight, type Route } from './lib/nav'
 import { sourceView } from './lib/source'
+import { performanceOverlay } from './performance'
 import template from './inspector.html?raw'
 import './inspector.css'
 
@@ -34,8 +35,8 @@ export function inspector(events: PanelEvents) {
   el.innerHTML = template
   const list = el.querySelector('.parts')!
   const description = el.querySelector('.description')!
-  const toggles = el.querySelector('.switches')!
-  const fields = el.querySelectorAll('dd')
+  const toggles = el.querySelector('.layers')!
+  const monitor = performanceOverlay(el.querySelector<HTMLButtonElement>('[data-key="performance"]')!)
   const tabs = el.querySelectorAll<HTMLButtonElement>('nav button')
   const structure = el.querySelector<HTMLElement>('.structure')!
   const source = el.querySelector<HTMLElement>('.source')!
@@ -44,19 +45,20 @@ export function inspector(events: PanelEvents) {
   let borders = false,
     hovered: Part | undefined,
     selected: Part | undefined
-  let last = 0,
-    samples = 0
   let lastDraw = ''
   const rows = new Map<Part, HTMLButtonElement>()
 
   function translate() {
     el.setAttribute('aria-label', t(msg.inspector))
-    for (const node of el.querySelectorAll<HTMLElement>('[data-msg]')) {
-      const key = node.dataset.msg as keyof typeof msg
-      node.textContent = t(msg[key]) + (key === 'credits' ? ' ↗' : '')
-    }
-    for (const node of el.querySelectorAll<HTMLElement>('[data-aria]')) {
-      node.setAttribute('aria-label', t(msg[node.dataset.aria as keyof typeof msg]))
+    monitor.el.setAttribute('aria-label', t(msg.performance))
+    for (const root of [el, monitor.el]) {
+      for (const node of root.querySelectorAll<HTMLElement>('[data-msg]')) {
+        const key = node.dataset.msg as keyof typeof msg
+        node.textContent = t(msg[key]) + (key === 'credits' ? ' ↗' : '')
+      }
+      for (const node of root.querySelectorAll<HTMLElement>('[data-aria]')) {
+        node.setAttribute('aria-label', t(msg[node.dataset.aria as keyof typeof msg]))
+      }
     }
     el.querySelector<HTMLButtonElement>('.close')!.title = t(msg.closeInspector) + ' (Esc)'
     description.textContent = demo ? t(demo.description) : ''
@@ -71,14 +73,7 @@ export function inspector(events: PanelEvents) {
     sourcePanel.translate()
   }
 
-  function clearSample() {
-    last = samples = 0
-    fields[0].textContent = fields[1].textContent = '—'
-  }
-  document.addEventListener('visibilitychange', clearSample)
-
   function tab(code: boolean, part = selected) {
-    clearSample()
     structure.hidden = code
     source.hidden = !code
     tabs[0].setAttribute('aria-pressed', String(!code))
@@ -117,10 +112,7 @@ export function inspector(events: PanelEvents) {
     current = route
     selected = hovered = undefined
     demo = next
-    last = samples = 0
-    fields.forEach((field) => {
-      field.textContent = '—'
-    })
+    monitor.reset(route, !!demo)
     list.replaceChildren()
     description.textContent = ''
     structure.scrollTop = 0
@@ -174,31 +166,12 @@ export function inspector(events: PanelEvents) {
   }
 
   function sample(now: number, adapter: Adapter, shape: egret.Shape, width: number, height: number) {
+    if (demo) monitor.sample(now, adapter, demo)
     if (!demo || el.hidden || structure.hidden) {
       if (lastDraw) shape.graphics.clear()
       lastDraw = ''
       return
     }
-    // onFrame 位于本帧视图遍历之前，读取的是上一帧所有 pass 的累计值。
-    const views = adapter.getActiveViews()
-    const { calls, triangles } = adapter.renderer.info.render
-    if (!last || now - last >= 0.5) {
-      const elapsed = now - last
-      const values = [
-        last ? (samples / elapsed).toFixed(1) : '—',
-        last ? ((elapsed * 1000) / samples).toFixed(1) + ' ms' : '—',
-        calls,
-        triangles.toLocaleString('en-US'),
-        views.length,
-        demo.instances(),
-      ]
-      values.forEach((v, i) => {
-        fields[i].textContent = String(v)
-      })
-      last = now
-      samples = 0
-    }
-    samples++
     rows.forEach((button, part) => {
       const hidden = !part.bounds()
       if (button.disabled !== hidden) button.disabled = hidden
@@ -209,7 +182,7 @@ export function inspector(events: PanelEvents) {
       const canvas = adapter.renderer.domElement
       const xScale = width / canvas.width
       const yScale = (height + navHeight) / canvas.height
-      for (const { viewport: v } of views)
+      for (const { viewport: v } of adapter.getActiveViews())
         rects.push([v.x * xScale, v.y * yScale, v.width * xScale, v.height * yScale, 0x02e3c0])
     }
     const part = hovered ?? selected

@@ -1,0 +1,178 @@
+#performance {
+  --inset: clamp(10px, 1.1cqw, 22px);
+  --muted: #c6d2e5;
+  position: absolute;
+  top: calc(4.7222cqw + var(--inset));
+  left: var(--inset);
+  width: min(100% - 2 * var(--inset), clamp(306px, 22cqw, 352px));
+  padding: 8px 12px 10px;
+  border-radius: 12px;
+  border: 1px solid #ffffff30;
+  background: rgb(10 21 41 / 84%);
+  box-shadow: 0 4px 15px #05132624;
+  pointer-events: none;
+  user-select: none;
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#performance[data-route='shoe'] {
+  /* 左侧单窗按钮和悬停提示位于导航栏下方。 */
+  top: calc(12.5cqw + 6px);
+}
+@container (width >= 1060px) {
+  #performance[data-route='shoe'] {
+    top: calc(4.7222cqw + var(--inset));
+    left: 9.5cqw;
+  }
+}
+#performance header {
+  display: flex;
+  margin-right: -5px;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+#performance strong,
+#performance dd,
+#performance .samples {
+  font-family: Consolas, 'SFMono-Regular', 'Liberation Mono', monospace;
+  white-space: nowrap;
+}
+#performance strong {
+  font-size: 23px;
+  line-height: 26px;
+  font-weight: 600;
+  color: #70f2d6;
+  letter-spacing: -0.04em;
+}
+#performance .trend {
+  flex: 1;
+  min-width: 0;
+  margin: 0 4px;
+  height: 24px;
+  fill: none;
+  stroke: #70f2d6;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+#performance .trend line {
+  stroke: #afc4e38a;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+#performance .samples {
+  font-weight: 400;
+  min-width: 5ch;
+  text-align: right;
+}
+#performance button {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  padding: 0;
+  color: #e4edfa;
+}
+#performance button:hover,
+#performance button:focus-visible {
+  background: #ffffff24;
+  color: white;
+  outline-color: white;
+}
+#performance dl {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+#performance dt {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 15px;
+}
+#performance dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 18px;
+}
+#performance .intervals {
+  padding: 6px 0 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #d9e6ff36;
+}
+.intervals div {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+#performance .intervals dd {
+  font-size: 11px;
+  color: var(--muted);
+}
+.intervals span {
+  color: #fff;
+  font-size: 14px;
+}
+#performance[data-route='fox'] {
+  top: calc(4.7222cqw + 10px);
+  padding-block: 6px 7px;
+}
+#performance[data-route='fox'] .intervals {
+  padding: 3px 0 5px;
+  margin-bottom: 4px;
+}
+@container (width < 1150px) {
+  #performance {
+    padding: 6px 10px 7px;
+  }
+  #performance .intervals {
+    padding: 3px 0 5px;
+    margin-bottom: 4px;
+  }
+}
+/* 超宽屏下图鉴上方的留白有限，将时间和场景指标并排显示。 */
+@media (min-aspect-ratio: 11/6), (max-height: 700px) {
+  @container (width >= 580px) {
+    #performance[data-route='fox'] {
+      display: grid;
+      width: 509px;
+      grid-template-columns: 0.75fr 1fr;
+      gap: 3px 14px;
+      padding: 5px 11px 6px;
+    }
+    #performance[data-route='fox'] header {
+      grid-column: 1 / -1;
+    }
+    #performance[data-route='fox'] .intervals {
+      padding: 0 14px 0 0;
+      border: 0;
+      margin: 0;
+      border-right: 1px solid #d9e6ff36;
+    }
+    #performance[data-route='fox'] .intervals div {
+      display: block;
+    }
+  }
+}
+@media (max-height: 630px) {
+  @container (width >= 960px) {
+    #performance[data-route='fox'] {
+      top: calc(4.7222cqw + 5px);
+      width: 775px;
+      grid-template-columns: 204px 216px 1fr;
+      padding: 4px 42px 4px 11px;
+      align-items: center;
+    }
+    #performance[data-route='fox'] header {
+      grid-column: auto;
+    }
+    #performance[data-route='fox'] button {
+      position: absolute;
+      right: 12px;
+    }
+  }
+}

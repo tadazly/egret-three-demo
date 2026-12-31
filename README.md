@@ -1,15 +1,15 @@
 # Egret Three Adapter Examples
 
-[简体中文](README.zh-CN.md)
+[Live demo](https://tadazly.github.io/egret-three-demo/) · [简体中文](README.zh-CN.md)
 
 E3A renders Three.js scenes and Egret controls on the same WebGL2 canvas.
 
 | Demo | Source code |
 | --- | --- |
-| Robot Stage `#robot` | [Independent animation playback in two views](src/demos/robot) |
-| Mini Tokyo `#tokyo` | [Tram tracking and 3D markers](src/demos/tokyo) |
-| Fox Gallery `#fox` | [Clipping 3D previews in a scrolling list](src/demos/fox) |
-| Shoe Colors `#shoe` | [Material variants in two synchronized views](src/demos/shoe) |
+| [Robot Stage](https://tadazly.github.io/egret-three-demo/#robot) | [Independent animation playback in two views](src/demos/robot) |
+| [Mini Tokyo](https://tadazly.github.io/egret-three-demo/#tokyo) | [Tram tracking and 3D markers](src/demos/tokyo) |
+| [Fox Gallery](https://tadazly.github.io/egret-three-demo/#fox) | [Clipping 3D previews in a scrolling list](src/demos/fox) |
+| [Shoe Colors](https://tadazly.github.io/egret-three-demo/#shoe) | [Material variants in two synchronized views](src/demos/shoe) |
 
 Press `D` in any demo to inspect the scene and view its source.
 
@@ -22,4 +22,4 @@ npm ci
 npm run dev
 ```
 
-[Third-party licenses and asset credits](credits.html)
+[Third-party licenses and asset credits](https://tadazly.github.io/egret-three-demo/credits.html)

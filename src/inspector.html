@@ -24,35 +24,33 @@
   <button aria-pressed="false" data-msg="source">Source</button>
 </nav>
 <div class="structure">
-  <dl class="stats">
-    <div>
-      <dt>FPS</dt>
-      <dd>—</dd>
-    </div>
-    <div>
-      <dt data-msg="interval">Frame interval</dt>
-      <dd>—</dd>
-    </div>
-    <div>
-      <dt data-msg="drawCalls">Draw calls</dt>
-      <dd>—</dd>
-    </div>
-    <div>
-      <dt data-msg="triangles">Triangles</dt>
-      <dd>—</dd>
-    </div>
-    <div>
-      <dt data-msg="views">Visible views</dt>
-      <dd>—</dd>
-    </div>
-    <div>
-      <dt data-msg="instances">Instances</dt>
-      <dd>—</dd>
-    </div>
-  </dl>
   <section>
     <h2 data-msg="display">Display</h2>
-    <div class="switches"></div>
+    <div class="switches">
+      <button
+        type="button"
+        role="switch"
+        data-key="performance"
+        aria-controls="performance"
+        aria-checked="true"
+      >
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          stroke-width="1.75"
+          aria-hidden="true"
+        >
+          <path d="M2 12h5l3-8 4 16 3-8h5" />
+        </svg>
+        <span data-msg="performance"></span><i></i>
+      </button>
+      <div class="layers"></div>
+    </div>
   </section>
   <section>
     <h2 data-msg="objects">Scene objects</h2>

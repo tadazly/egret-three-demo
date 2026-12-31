@@ -126,9 +126,9 @@ export function previewPanel(parent: eui.Group) {
       root.scaleX = root.scaleY = s
       root.x = w - 40 - 342 * s
       root.y = (h - 460 * s) / 2
-      // 在超宽屏上把提示移到左上方，留出底座的投影区域。
-      hint.x = h < 680 ? 40 : w / 2 - 101
-      hint.y = h < 680 ? 26 : h - 64
+      // 超宽屏底部空间较少，提示移到舞台上方，避开左上角的性能浮窗。
+      hint.x = h < 680 ? 390 : w / 2 - 101
+      hint.y = h < 680 ? 20 : h - 64
       reopen.x = w - 178
       reopen.y = 28
     },

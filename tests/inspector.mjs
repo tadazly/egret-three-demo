@@ -4,6 +4,19 @@ import assert from 'node:assert/strict'
 export async function checkInspector(page) {
   const inspector = page.locator('#inspector')
   const canvas = page.locator('.egret-player canvas')
+  const monitor = page.locator('#performance')
+  const fps = () =>
+    page.waitForFunction(
+      () => Number(document.querySelector('#performance [data-value="fps"]').textContent) > 0,
+    )
+  assert.ok(await inspector.isHidden())
+  assert.ok(await monitor.isVisible(), '默认应显示性能浮窗')
+  await fps()
+  assert.equal(await monitor.locator('[data-value="views"]').textContent(), '2')
+  assert.equal(await monitor.locator('[data-value="instances"]').textContent(), '2')
+  assert.ok(await monitor.locator('.trend path').getAttribute('d'))
+  await monitor.getByRole('button', { name: '关闭性能浮窗' }).click()
+  assert.ok(await monitor.isHidden())
   const rect = await canvas.boundingBox()
   await page.mouse.click(rect.x + (1348 * rect.width) / 1440, rect.y + (34 * rect.width) / 1440)
   await inspector.waitFor({ state: 'visible' })
@@ -13,7 +26,18 @@ export async function checkInspector(page) {
     await toggle(key)
     await page.waitForFunction(([key, v]) => window.e3aState().layers[key] === v, [key, value])
   }
-  await page.waitForFunction(() => Number(document.querySelector('.stats dd').textContent) > 0)
+  const performance = inspector.getByRole('switch', { name: '性能浮窗' })
+  assert.equal(await performance.getAttribute('aria-checked'), 'false')
+  await performance.click()
+  assert.ok(await monitor.isVisible())
+  await fps()
+  await performance.click()
+  assert.ok(await monitor.isHidden())
+  await page.keyboard.press('Escape')
+  assert.ok(await monitor.isHidden(), '关闭拆解面板不能恢复已隐藏的浮窗')
+  await page.keyboard.press('d')
+  await performance.click()
+  await fps()
   await layer('three', false)
   await page.waitForFunction(() => window.e3aState().views === 0)
   await layer('three', true)
@@ -66,7 +90,8 @@ export async function checkInspector(page) {
   )
   assert.ok(await inspector.getByRole('button', { name: '复制' }).isEnabled())
   await inspector.getByRole('button', { name: '结构', exact: true }).click()
-  await page.waitForFunction(() => Number(document.querySelector('.stats dd').textContent) > 0)
+  await fps()
+  assert.equal(await performance.getAttribute('aria-checked'), 'true')
   const link = await inspector.getByText('素材与许可', { exact: false }).getAttribute('href')
   const pageUrl = new URL(link, page.url())
   const credits = await page.request.get(pageUrl.href)
@@ -85,6 +110,7 @@ export async function checkObjectSources(page) {
   const jump = panel.locator('.open-source')
   const code = panel.locator('code')
   await page.keyboard.press('d')
+  await panel.locator('[data-key="performance"]').click()
   const cases = [
     ['robot', ['ctx.bind(world', 'ctx.adapter.createCanvas', 'slot.mask = mask', 'ctx.bind(panel.slot']],
     ['tokyo', ['camera.lookAt', 'panel.hitTest', 'panel.quaternion.copy', 'mixer.setTime']],
@@ -97,6 +123,8 @@ export async function checkObjectSources(page) {
   for (const [i, [route, fragments]] of cases.entries()) {
     if (i) await page.keyboard.press(String(i + 1))
     await page.waitForFunction((r) => e3aState().route === r && e3aState().ready, route)
+    assert.ok(await page.locator('#performance').isHidden(), '切换场景时应保留浮窗开关')
+    assert.equal(await panel.locator('[data-key="performance"]').getAttribute('aria-checked'), 'false')
     assert.equal(await jump.count(), fragments.length)
     for (const [j, fragment] of fragments.entries()) {
       await jump.nth(j).click()

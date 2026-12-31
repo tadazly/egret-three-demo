@@ -65,31 +65,10 @@
   padding: 0 1px 20px;
   flex: 1;
 }
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 0;
-  row-gap: 21px;
-  padding: 21px 0;
-}
-.stats div:not(:nth-child(3n + 1)) {
-  border-left: 1px solid var(--border);
-  padding-left: 15%;
-}
-.stats dt {
-  color: #586581;
-  font-size: 12px;
-}
-.stats dd {
-  margin: 5px 0 0;
-  font:
-    600 clamp(14px, 1.05vw, 17px)/1.25 Consolas,
-    'SFMono-Regular',
-    monospace;
-  white-space: nowrap;
+.structure section + section {
+  border-top: 1px solid var(--border);
 }
 .structure section {
-  border-top: 1px solid var(--border);
   padding: 19px 0 15px;
 }
 .parts button,
@@ -252,10 +231,6 @@
 @media (max-height: 780px) {
   #inspector header {
     padding: 12px 0 2px;
-  }
-  .stats {
-    padding: 14px 0;
-    row-gap: 12px;
   }
   .structure section {
     padding: 13px 0 10px;

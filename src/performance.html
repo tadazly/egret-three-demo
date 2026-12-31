@@ -1,0 +1,55 @@
+<header>
+  <strong data-value="fps">—</strong>
+  <span>FPS</span>
+  <svg class="trend" viewBox="0 0 150 28" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="0" x2="150" y1="14" y2="14" />
+    <path />
+  </svg>
+  <span class="samples">n=<span data-value="count">0</span></span>
+  <button type="button" data-aria="closePerformance">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M4 4l12 12M4 16L16 4" />
+    </svg>
+  </button>
+</header>
+<dl class="intervals" data-aria="interval">
+  <div>
+    <dt data-msg="mean">Avg</dt>
+    <dd><span data-value="mean">—</span> ms</dd>
+  </div>
+  <div>
+    <dt>P95</dt>
+    <dd><span data-value="p95">—</span> ms</dd>
+  </div>
+  <div>
+    <dt>P99</dt>
+    <dd><span data-value="p99">—</span> ms</dd>
+  </div>
+</dl>
+<dl class="render-stats">
+  <div>
+    <dt data-msg="drawCalls">Draw calls</dt>
+    <dd data-value="calls">—</dd>
+  </div>
+  <div>
+    <dt data-msg="triangles">Triangles</dt>
+    <dd data-value="triangles">—</dd>
+  </div>
+  <div>
+    <dt data-msg="views">Visible views</dt>
+    <dd data-value="views">—</dd>
+  </div>
+  <div>
+    <dt data-msg="instances">Instances</dt>
+    <dd data-value="instances">—</dd>
+  </div>
+</dl>
