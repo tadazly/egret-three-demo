@@ -28,6 +28,10 @@ const examples = {
   tokyo: [msg.keyframes, 'https://threejs.org/examples/webgl_animation_keyframes.html'],
   fox: [msg.foxGlb, 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox'],
   shoe: [msg.variants, 'https://threejs.org/examples/webgl_loader_gltf_variants.html'],
+  assembly: [
+    msg.assemblySource,
+    'https://github.com/tadazly/egret-three-demo/tree/main/src/demos/assembly',
+  ],
 } as const
 
 /** 分页读取构建时的 .ts 原文，示例和展示的代码保持同步。 */

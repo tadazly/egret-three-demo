@@ -117,11 +117,11 @@
   color: #fff;
   font-size: 14px;
 }
-#performance[data-route='fox'] {
+#performance:is([data-route='fox'], [data-route='assembly']) {
   top: calc(4.7222cqw + 10px);
   padding-block: 6px 7px;
 }
-#performance[data-route='fox'] .intervals {
+#performance:is([data-route='fox'], [data-route='assembly']) .intervals {
   padding: 3px 0 5px;
   margin-bottom: 4px;
 }

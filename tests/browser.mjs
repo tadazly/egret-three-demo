@@ -96,7 +96,7 @@ async function checkRobot(page) {
 
 async function checkTokyo(page) {
   const { click, drag, nav } = await input(page)
-  await nav(641)
+  await nav(562)
   const { timeline: t, height } = await ready(page, 'tokyo', '迷你东京', 1, 1)
   const seek = (fraction) => t.start + fraction * (t.end - t.start)
   const train = (state) => state.markers.find((m) => m.id === 'tram')
@@ -108,10 +108,7 @@ async function checkTokyo(page) {
   await page.waitForFunction(() => e3aState().markers.find((m) => m.id === 'tram').x < 600)
   const before = train(await snapshot(page))
   await drag(seek(0.15), t.y, seek(0.35), t.y)
-  await page.waitForFunction(
-    (x) => e3aState().markers.find((m) => m.id === 'tram').x > x + 300,
-    before.x,
-  )
+  await page.waitForFunction((x) => e3aState().markers.find((m) => m.id === 'tram').x > x + 300, before.x)
   const after = await snapshot(page)
   assert.ok(!after.scrubbing && Math.abs(after.time / after.duration - 0.35) < 0.01)
   const marker = train(after)
@@ -224,6 +221,61 @@ async function checkShoe(page) {
   console.log('通过  球鞋独立配色、灯光、视角同步与单窗切换')
 }
 
+async function checkAssembly(page) {
+  const { nav } = await input(page)
+  await nav(1036)
+  const first = await ready(page, 'assembly', '机械装配台', 1, 1)
+  assert.equal(first.panels, 16)
+  assert.equal(first.playing, true)
+  await page.keyboard.press('Escape')
+  const { click, drag } = await input(page)
+  const { timeline, duration } = first
+  const seek = (time) =>
+    click(timeline.start + ((timeline.end - timeline.start) * time) / duration, timeline.y)
+  await click(342, 545)
+  await click(1190, 418)
+  const selected = await snapshot(page)
+  assert.equal(selected.preset, 2)
+  assert.equal(selected.selected, 2)
+
+  await seek(2.68)
+  const burst = await snapshot(page)
+  assert.equal(burst.phase, 'burst')
+  assert.ok(burst.spatial && burst.spread > 0 && !burst.playing)
+  await seek(4.3)
+  const spread = await snapshot(page)
+  assert.equal(spread.phase, 'spread')
+  assert.equal(spread.spread, 1)
+  // 组件进入空间后，通过射线命中同一组模式按钮和部件选择器。
+  await click(1200, 293)
+  await click(123, 565)
+  const changed = await snapshot(page)
+  assert.equal(changed.selected, 1)
+  assert.equal(changed.preset, 0)
+  await click(1200, 421)
+  await click(308, 548)
+  await drag(645, 326, 571, 335)
+  assert.ok((await snapshot(page)).yaw < -0.1)
+  await seek(7.1)
+  assert.equal((await snapshot(page)).phase, 'return')
+
+  // 跳到归位阶段末尾后恢复播放，等待界面真正切回 EUI。
+  await seek(9.6)
+  await click(timeline.play, timeline.y)
+  await page.waitForFunction(() => e3aState().time === e3aState().duration)
+  const final = await snapshot(page)
+  assert.ok(!final.spatial && !final.playing && final.yaw === 0)
+  assert.equal(final.preset, selected.preset)
+  assert.equal(final.selected, selected.selected)
+  assert.deepEqual(final.unsupported, [])
+  await click(timeline.play, timeline.y)
+  await page.waitForFunction(() => e3aState().playing && e3aState().time > 0)
+  await click(timeline.reset, timeline.y)
+  const reset = await snapshot(page)
+  assert.ok(!reset.playing && reset.time === 0 && !reset.spatial)
+  console.log('通过  EUI 组件分解、时间轴、空间旋转、逐件归位与重播')
+}
+
 async function run(page, url) {
   const failures = []
   page.on('pageerror', (error) => failures.push(error.stack || error.message))
@@ -245,6 +297,7 @@ async function run(page, url) {
     await checkTokyo(page)
     await checkFox(page)
     await checkShoe(page)
+    await checkAssembly(page)
     await page.keyboard.press('1')
     const reset = await ready(page, 'robot', '机器人剧场', 2, 2)
     assert.ok(!reset.paused && !reset.pinned && reset.speed === 1)
@@ -255,7 +308,7 @@ async function run(page, url) {
     await checkInspector(page)
     console.log('通过  拆解面板、图层、性能读数与源码展示')
     await checkObjectSources(page)
-    console.log('通过  四个场景中全部 16 个对象的源码定位')
+    console.log('通过  五个场景中全部 22 个对象的源码定位')
     assert.deepEqual(failures, [])
   } catch (error) {
     console.error('失败时的场景状态', await snapshot(page).catch(() => null), failures)

@@ -28,7 +28,7 @@ export async function checkRecovery(browser, address) {
     const canvas = page.locator('canvas')
     const { width } = await canvas.boundingBox()
     for (const button of ['right', 'middle']) {
-      await page.mouse.click((958 * width) / 1440, (34 * width) / 1440, { button })
+      await page.mouse.click((878 * width) / 1440, (34 * width) / 1440, { button })
     }
     assert.equal(new URL(page.url()).hash, '#robot')
     await page.keyboard.press('d')

@@ -6,14 +6,15 @@ export const msg = {
   tokyo: { en: 'Mini Tokyo', zh: '迷你东京' },
   fox: { en: 'Fox Gallery', zh: '狐狸图鉴' },
   shoe: { en: 'Shoe Colors', zh: '球鞋配色' },
+  assembly: { en: 'Assembly Bench', zh: '机械装配台' },
   inspect: { en: 'Inspect', zh: '拆解' },
   pageDescription: {
     en: 'Examples of Three.js models and Egret controls sharing a WebGL2 canvas with E3A.',
     zh: '使用 E3A 在同一张 WebGL2 画布上渲染 Three.js 模型和 Egret 控件。',
   },
   canvasLabel: {
-    en: 'E3A examples. Press 1 to 4 to switch scenes and D to toggle the inspector.',
-    zh: 'E3A 示例。数字键 1 到 4 切换场景，D 打开或关闭拆解面板。',
+    en: 'E3A examples. Press 1 to 5 to switch scenes and D to toggle the inspector.',
+    zh: 'E3A 示例。数字键 1 到 5 切换场景，D 打开或关闭拆解面板。',
   },
   starting: { en: 'Starting E3A…', zh: '正在启动 E3A…' },
   retry: { en: 'Retry', zh: '重新加载' },
@@ -102,6 +103,19 @@ export const msg = {
   variants: { en: 'Material variants', zh: '材质变体' },
   lights: { en: 'Lighting', zh: '灯光预设' },
   linked: { en: 'Linked views', zh: '视角联动' },
+
+  // 机械装配台
+  assemblyInfo: {
+    en: 'Each instrument is an EUI group. The same groups move into 3D and return to the screen. Drag the timeline to pause and scrub through the animation.',
+    zh: '每组仪表都是一个 EUI 组件。分解时，组件进入 3D 空间，归位后回到屏幕。拖动时间轴可暂停并定位。',
+  },
+  instruments: { en: 'Instruments', zh: '仪表组件' },
+  plane: { en: '3D panels', zh: '空间面板' },
+  shaft: { en: 'Turbine assembly', zh: '涡轮总成' },
+  blast: { en: 'Shockwave and sparks', zh: '冲击波与火花' },
+  reassemble: { en: 'Reassembly sequence', zh: '归位顺序' },
+  timeline: { en: 'Timeline', zh: '时间轴' },
+  assemblySource: { en: 'Assembly source code', zh: '装配台源码' },
 
   // 场景拆解
   inspector: { en: 'Scene Inspector', zh: '场景拆解' },

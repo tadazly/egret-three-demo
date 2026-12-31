@@ -174,7 +174,8 @@ export function start(adapter: Adapter, host: egret.DisplayObjectContainer) {
       if (panel.open) panel.toggle()
       else demo?.escape?.()
     } else if (e.code === 'KeyD') panel.toggle()
-    else if (/^[1-4]$/.test(e.key)) location.hash = routes[Number(e.key) - 1]
+    else if (/^[1-9]$/.test(e.key) && Number(e.key) <= routes.length)
+      location.hash = routes[Number(e.key) - 1]
   })
 
   // 只在显式请求时提供只读快照。验收使用真实指针操作。

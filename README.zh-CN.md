@@ -10,6 +10,7 @@ E3A 在同一张 WebGL2 画布上渲染 Three.js 场景和 Egret 控件。
 | [迷你东京](https://tadazly.github.io/egret-three-demo/#tokyo) | [电车跟拍与 3D 标记](src/demos/tokyo) |
 | [狐狸图鉴](https://tadazly.github.io/egret-three-demo/#fox) | [滚动列表中的 3D 视图裁剪](src/demos/fox) |
 | [球鞋配色](https://tadazly.github.io/egret-three-demo/#shoe) | [材质变体对比与视角同步](src/demos/shoe) |
+| [机械装配台](https://tadazly.github.io/egret-three-demo/#assembly) | [EUI 面板的 3D 分解与归位](src/demos/assembly) |
 
 按 `D` 打开拆解面板，查看场景结构和源码。
 

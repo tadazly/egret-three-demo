@@ -119,6 +119,17 @@ export async function checkObjectSources(page) {
       'shoe',
       ['ctx.bind(anchor', 'ctx.bind(anchor', 'KHR_materials_variants', 'key.color', 'target.zoom'],
     ],
+    [
+      'assembly',
+      [
+        "tile('output'",
+        'ctx.adapter.createCanvas',
+        'driveHardware',
+        'vertexShader',
+        'const returning',
+        'function seek',
+      ],
+    ],
   ]
   for (const [i, [route, fragments]] of cases.entries()) {
     if (i) await page.keyboard.press(String(i + 1))

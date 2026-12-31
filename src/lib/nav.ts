@@ -3,7 +3,13 @@ import type { Point } from './demo'
 import { msg } from './messages'
 import { t } from './language'
 
-export const titles = { robot: msg.robot, tokyo: msg.tokyo, fox: msg.fox, shoe: msg.shoe }
+export const titles = {
+  robot: msg.robot,
+  tokyo: msg.tokyo,
+  fox: msg.fox,
+  shoe: msg.shoe,
+  assembly: msg.assembly,
+}
 export type Route = keyof typeof titles
 export const routes = Object.keys(titles) as Route[]
 export const navHeight = 68
@@ -32,7 +38,7 @@ export function navigation(parent: egret.DisplayObjectContainer, inspect: () => 
   box(bar, 0, navHeight - 1, 1440, 1, 0xe6eaf1)
   logo(bar)
   const tabs = routes.map((route, i) => {
-    const x = 720 + (i - 2) * 158
+    const x = 720 + (i - routes.length / 2) * 158
     const item = group(bar, x, 0, 158, navHeight)
     const title = label(item, t(titles[route]), 0, 0, 158, navHeight - 2, 18, ink, true)
     const line = box(item, 39, navHeight - 4, 80, 4, blue, 2)

@@ -115,6 +115,7 @@ export async function checkLanguage(browser, address) {
       ['tokyo', 'Mini Tokyo'],
       ['fox', 'Fox Gallery'],
       ['shoe', 'Shoe Colors'],
+      ['assembly', 'Assembly Bench'],
     ].entries()) {
       await page.keyboard.press(String(i + 2))
       await ready(page, route)
@@ -134,6 +135,8 @@ export async function checkLanguage(browser, address) {
       await page.keyboard.press('Escape')
     }
     assert.equal(loads.length, 4, '切换语言时不应重新加载模型')
+    await page.keyboard.press('4')
+    await ready(page, 'shoe')
     await choose(page, 'zh')
     await page.reload()
     await ready(page, 'shoe')

@@ -20,6 +20,12 @@ export const sections = {
   增减模型实例: 'Add and remove model instances',
   更新滚动区域和卡片可见性: 'Update scrolling and card visibility',
   仅在视口可见时推进骨骼动画: 'Update skeletal animations only in visible views',
+  '组合 EUI 仪表与控件': 'Build the EUI instruments and controls',
+  '将屏幕组件映射到 3D 空间': 'Map screen components to 3D space',
+  沿轴向分离涡轮组件: 'Separate turbine components along the shaft',
+  绘制爆开瞬间的冲击波与火花: 'Draw the shockwave and sparks',
+  按顺序将面板送回原位: 'Return the panels to their original positions in sequence',
+  用时间轴控制分解动画: 'Control the animation with a timeline',
 } as const
 
 export type Section = keyof typeof sections
