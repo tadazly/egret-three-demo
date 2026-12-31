@@ -147,6 +147,8 @@ export function studio(ctx: DemoContext, shoe: Awaited<ReturnType<typeof loadSho
       const expanded = anchor.width === ctx.root.width
       const size = Math.min(width * 0.84, height * (expanded ? 1.16 : 0.94)) * pose.zoom
       camera.position.z = height / (size * Math.tan(T.MathUtils.degToRad(camera.fov / 2)))
+      // 窄视口或缩小时相机会后退。在模型中心后方保留一个鞋长，避免旋转时截断鞋身。
+      camera.far = Math.max(20, camera.position.z + 2)
       camera.updateProjectionMatrix()
       const shadowWidth = size * (0.64 + 0.36 * Math.abs(Math.cos(pose.yaw)))
       uniforms.size.value.set(shadowWidth / width, Math.min(size / height, 1.23))
