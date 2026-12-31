@@ -78,10 +78,11 @@ export const msg = {
   turnFox: { en: 'Drag to rotate', zh: '拖动旋转' },
   count: { en: 'Count', zh: '实例' },
   foxInfo: {
-    en: 'Only models in visible cards update their animations as you scroll.',
-    zh: '滚动图鉴时，只有可见卡片中的模型会更新动画。',
+    en: 'The list reuses card renderers as you scroll. Each fox keeps its own animation state, and only visible models animate.',
+    zh: '滚动时，列表会复用卡片渲染器。每只狐狸保留自己的动画进度，只有可见的模型会播放动画。',
   },
   cards: { en: 'Card list', zh: '横向图鉴' },
+  cardRenderer: { en: 'Card renderer', zh: '卡片渲染器' },
   skeleton: { en: 'Skeletal animation', zh: '骨骼动画' },
   instanceCount: { en: 'Instance count', zh: '实例数量' },
 

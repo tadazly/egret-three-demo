@@ -21,9 +21,12 @@ function symbol(parent: eui.Group, x: number, y: number) {
   return mark.graphics
 }
 
-function number(parent: eui.Group, index: number) {
-  const serial = (index + 1).toString().padStart(2, '0')
-  label(parent, serial, 23, 18, 45, 36, 25, text, true)
+function serial(index: number) {
+  return (index + 1).toString().padStart(2, '0')
+}
+
+function number(parent: eui.Group, index = 0) {
+  const field = label(parent, serial(index), 23, 18, 45, 36, 25, text, true)
   const leaf = symbol(parent, 74, 24)
   leaf.beginFill(0x677d21)
   leaf.moveTo(2, 20)
@@ -33,6 +36,7 @@ function number(parent: eui.Group, index: number) {
   leaf.lineStyle(1.7, 0xa5b95a)
   leaf.moveTo(-2, 24)
   leaf.lineTo(18, 8)
+  return field
 }
 
 function paw(parent: eui.Group, x: number, y: number, angle: number) {
@@ -64,20 +68,29 @@ function ground(parent: eui.Group, texture: egret.Texture, x: number, y: number,
   }
 }
 
-export function drawCard(parent: eui.Group, meadow: egret.Texture, index: number) {
+export function cardSlot() {
+  const slot = new eui.Group()
+  slot.x = 8
+  slot.y = 57
+  slot.width = 344
+  slot.height = 253
+  return slot
+}
+
+export function drawCard(parent: eui.ItemRenderer, meadow: egret.Texture) {
   const { w, h } = card
   const root = group(parent, 0, 0, w, h)
+  root.includeInLayout = false
   const skin = group(root, 0, 0, w, h)
   box(skin, 0, 8, w, h, 0x361b03, 26, 0.15)
   box(skin, 0, 0, w, h, paper, 26)
   box(skin, 8, 8, w - 16, h - 16, paper, 19, 1, 0xefdcb8, 1.4)
-  number(skin, index)
+  const id = number(skin)
   ground(skin, meadow, 16, 268, 328)
   paw(skin, 48, 361, 22)
   paw(skin, w - 48, 361, -22)
   box(skin, 91, 324, 178, 56, 0xf9e5c1, 21)
-  const motion = motions[index % motions.length]
-  const caption = label(skin, t(motion.name), 91, 324, 178, 56, 30, text, true)
+  const caption = label(skin, '', 91, 324, 178, 56, 30, text, true)
 
   const active = group(skin, 0, 0, w, h)
   const ring = symbol(active, 0, 0)
@@ -91,14 +104,15 @@ export function drawCard(parent: eui.Group, meadow: egret.Texture, index: number
   check.moveTo(-8, 0)
   check.lineTo(-2, 6)
   check.lineTo(9, -6)
-  const slot = group(root, 8, 57, 344, 253)
+  const preview = group(root, 0, 0, w, h)
   return {
     root,
     skin,
-    slot,
     active,
-    translate() {
-      caption.text = t(motion.name)
+    preview,
+    setLabel(index: number) {
+      id.text = serial(index)
+      caption.text = t(motions[index % motions.length].name)
     },
   }
 }

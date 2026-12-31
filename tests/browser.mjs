@@ -150,7 +150,10 @@ async function checkTokyo(page) {
 
 async function checkFox(page) {
   await page.keyboard.press('3')
-  const { height } = await ready(page, 'fox', '狐狸图鉴', 4, 6)
+  const first = await ready(page, 'fox', '狐狸图鉴', 4, 6)
+  const { height } = first
+  assert.equal(first.virtual, true)
+  assert.deepEqual(first.visibleIndices, [0, 1, 2, 3])
   const { click, drag } = await input(page)
   await click(218, 350)
   await page.waitForFunction(() => e3aState().views === 5)
@@ -172,10 +175,27 @@ async function checkFox(page) {
   assert.equal(scrolled.instances, 36)
   assert.ok(scrolled.views > 1 && scrolled.views < 6, '离屏视图不应提交')
   await drag(458, 350, 222, 350)
-  assert.ok((await snapshot(page)).scroll > scrolled.scroll + 150)
+  const dragged = await snapshot(page)
+  assert.ok(dragged.scroll > scrolled.scroll + 150)
+  assert.equal(dragged.detail, null, '拖动卡片不应触发点选')
+
+  // 拖到列表末尾，确认复用的卡面、动画和详情都已切换到最后一项。
+  await click(737, height - 108)
+  await page.waitForFunction(() => e3aState().scroll === e3aState().maxScroll)
+  const end = await snapshot(page)
+  assert.deepEqual(end.visibleIndices, [32, 33, 34, 35])
+  assert.ok(end.renderers <= 6, '滚动不应为全部 36 张卡片创建渲染器')
+  await click(1150, 350)
+  await page.waitForFunction(() => e3aState().selected === 35 && e3aState().detail === 'Run')
+  await page.keyboard.press('Escape')
+  await click(950, height - 108)
+  const reduced = await snapshot(page)
+  assert.deepEqual(reduced.visibleIndices, [8, 9, 10, 11])
+  assert.equal(reduced.bindings, 12)
+  assert.ok(reduced.renderers <= 6)
   await click(901, height - 108)
   assert.equal((await snapshot(page)).bindings, 6, '减少实例数量时应解除多余绑定')
-  console.log('通过  图鉴滚动裁剪、实例增减、详情动作与旋转')
+  console.log('通过  图鉴虚拟滚动、卡片复用、实例增减、详情动作与旋转')
 }
 
 async function checkShoe(page) {
@@ -308,7 +328,7 @@ async function run(page, url) {
     await checkInspector(page)
     console.log('通过  拆解面板、图层、性能读数与源码展示')
     await checkObjectSources(page)
-    console.log('通过  五个场景中全部 22 个对象的源码定位')
+    console.log('通过  五个场景中全部对象的源码定位')
     assert.deepEqual(failures, [])
   } catch (error) {
     console.error('失败时的场景状态', await snapshot(page).catch(() => null), failures)

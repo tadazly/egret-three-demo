@@ -114,7 +114,7 @@ export async function checkObjectSources(page) {
   const cases = [
     ['robot', ['ctx.bind(world', 'ctx.adapter.createCanvas', 'slot.mask = mask', 'ctx.bind(panel.slot']],
     ['tokyo', ['camera.lookAt', 'panel.hitTest', 'panel.quaternion.copy', 'mixer.setTime']],
-    ['fox', ['viewport.scrollH', 'fox.mixer.update', 'bindFox(']],
+    ['fox', ['scroller.viewport = viewport', 'extends eui.ItemRenderer', 'fox.mixer.update', 'bindFox(']],
     [
       'shoe',
       ['ctx.bind(anchor', 'ctx.bind(anchor', 'KHR_materials_variants', 'key.color', 'target.zoom'],
