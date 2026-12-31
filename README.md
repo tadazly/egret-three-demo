@@ -10,7 +10,7 @@ E3A renders Three.js scenes and Egret controls on the same WebGL2 canvas.
 | [Mini Tokyo](https://tadazly.github.io/egret-three-demo/#tokyo) | [Tram tracking and 3D markers](src/demos/tokyo) |
 | [Fox Gallery](https://tadazly.github.io/egret-three-demo/#fox) | [3D previews in a virtualized EUI list](src/demos/fox) |
 | [Shoe Colors](https://tadazly.github.io/egret-three-demo/#shoe) | [Material variants in two synchronized views](src/demos/shoe) |
-| [Assembly Bench](https://tadazly.github.io/egret-three-demo/#assembly) | [EUI panels that separate in 3D and reassemble](src/demos/assembly) |
+| [Assembly Bench](https://tadazly.github.io/egret-three-demo/#assembly) | [Separating and reassembling EUI elements in 3D](src/demos/assembly) |
 
 Press `D` in any demo to inspect the scene and view its source.
 

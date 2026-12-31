@@ -1,7 +1,5 @@
 # 机械装配台
 
-AX-07 是本示例设计的虚构涡轮。转子正面插图由 OpenAI 图像生成工具制作，转换为保留透明通道的 [WebP](rotor.webp)。
+AX-07 是虚构的涡轮型号。转子正面插图由 OpenAI 图像生成工具制作，保存为带透明通道的 [WebP](rotor.webp)。
 
-- [机械总成](hardware.ts)使用 Three.js 几何体构建外框、叶轮、定子和后盖。
-- [仪表](instruments.ts)使用 EUI 组件和 Egret 矢量图形绘制，转速、功率、温度与振动数据均为模拟值。
-- [分解特效](burst.ts)使用着色器和实例化几何体绘制冲击波、火花与碎片。
+[涡轮模型](hardware.ts)由 Three.js 生成，包括前框、叶轮、定子、滚珠轴承和后盖。[仪表和控件](instruments.ts)使用 EUI 和 Egret 矢量图形绘制。转速、功率、温度和振动读数均为[模拟值](telemetry.ts)。

@@ -1,7 +1,7 @@
-import { language, t } from './lib/language'
+import { language, t, type Phrase } from './lib/language'
 import { msg } from './lib/messages'
 import type { Adapter } from 'egret-three-adapter'
-import type { Demo, Layers, Part } from './lib/demo'
+import type { Demo, Layers, Part, SceneElement } from './lib/demo'
 import { navHeight, type Route } from './lib/nav'
 import { sourceView } from './lib/source'
 import { performanceOverlay } from './performance'
@@ -34,6 +34,9 @@ export function inspector(events: PanelEvents) {
   const el = document.querySelector<HTMLElement>('#inspector')!
   el.innerHTML = template
   const list = el.querySelector('.parts')!
+  const elements = el.querySelector<HTMLElement>('.elements')!
+  const groups = elements.querySelector('div')!
+  const headings = new Map<Phrase, HTMLDetailsElement>()
   const description = el.querySelector('.description')!
   const toggles = el.querySelector('.layers')!
   const monitor = performanceOverlay(el.querySelector<HTMLButtonElement>('[data-key="performance"]')!)
@@ -42,11 +45,12 @@ export function inspector(events: PanelEvents) {
   const source = el.querySelector<HTMLElement>('.source')!
   const sourcePanel = sourceView(source)
   let current: Route, demo: Demo | undefined
+  type Target = Part | SceneElement
   let borders = false,
-    hovered: Part | undefined,
-    selected: Part | undefined
+    hovered: Target | undefined,
+    selected: Target | undefined
   let lastDraw = ''
-  const rows = new Map<Part, HTMLButtonElement>()
+  const rows = new Map<Target, HTMLButtonElement>()
 
   function translate() {
     el.setAttribute('aria-label', t(msg.inspector))
@@ -62,7 +66,14 @@ export function inspector(events: PanelEvents) {
     }
     el.querySelector<HTMLButtonElement>('.close')!.title = t(msg.closeInspector) + ' (Esc)'
     description.textContent = demo ? t(demo.description) : ''
+    headings.forEach((section, title) => {
+      section.querySelector('span')!.textContent = t(title)
+    })
     rows.forEach((button, part) => {
+      if ('label' in part) {
+        button.textContent = part.label()
+        return
+      }
       const name = t(part.name)
       button.querySelector('span')!.textContent = name
       button.title = language === 'zh' ? '高亮' + name : 'Highlight ' + name
@@ -79,7 +90,7 @@ export function inspector(events: PanelEvents) {
     tabs[0].setAttribute('aria-pressed', String(!code))
     tabs[1].setAttribute('aria-pressed', String(code))
     hovered = undefined
-    if (code) sourcePanel.load(current, part?.source)
+    if (code) sourcePanel.load(current, part && 'source' in part ? part.source : undefined)
     events.resized(!el.hidden)
   }
   tabs[0].onclick = () => {
@@ -106,6 +117,44 @@ export function inspector(events: PanelEvents) {
   }
   el.querySelector<HTMLButtonElement>('.close')!.onclick = toggle
 
+  function bindHighlight(button: HTMLButtonElement, part: Target) {
+    button.setAttribute('aria-pressed', 'false')
+    button.onmouseenter = () => {
+      hovered = part
+    }
+    button.onmouseleave = () => {
+      hovered = undefined
+    }
+    button.onclick = () => {
+      selected = selected === part ? undefined : part
+      hovered = undefined
+      rows.forEach((item, node) => item.setAttribute('aria-pressed', String(selected === node)))
+    }
+    rows.set(part, button)
+  }
+
+  function showElements(items: SceneElement[]) {
+    elements.hidden = !items.length
+    elements.querySelector('small')!.textContent = String(items.length)
+    for (const item of items) {
+      let section = headings.get(item.section)
+      if (!section) {
+        section = document.createElement('details')
+        section.innerHTML = '<summary><span></span><small></small></summary><div></div>'
+        headings.set(item.section, section)
+        groups.append(section)
+      }
+      const button = document.createElement('button')
+      bindHighlight(button, item)
+      section.querySelector('div')!.append(button)
+    }
+    for (const section of headings.values()) {
+      section.querySelector('small')!.textContent = String(
+        section.querySelector('div')!.childElementCount,
+      )
+    }
+  }
+
   function reset(route: Route, next: Demo | undefined, layers: Layers) {
     // 源码不依赖 GLB。切换路由时立即更新，避免加载过程中显示上一页的文件。
     if (!source.hidden && current !== route) sourcePanel.load(route)
@@ -114,6 +163,9 @@ export function inspector(events: PanelEvents) {
     demo = next
     monitor.reset(route, !!demo)
     list.replaceChildren()
+    elements.hidden = true
+    groups.replaceChildren()
+    headings.clear()
     description.textContent = ''
     structure.scrollTop = 0
     rows.clear()
@@ -141,19 +193,7 @@ export function inspector(events: PanelEvents) {
       const api = document.createElement('small')
       api.textContent = part.api
       button.append(document.createElement('span'), api)
-      button.setAttribute('aria-pressed', 'false')
-      button.onmouseenter = () => {
-        hovered = part
-      }
-      button.onmouseleave = () => {
-        hovered = undefined
-      }
-      button.onclick = () => {
-        selected = selected === part ? undefined : part
-        hovered = undefined
-        rows.forEach((item, node) => item.setAttribute('aria-pressed', String(selected === node)))
-      }
-      rows.set(part, button)
+      bindHighlight(button, part)
       const jump = document.createElement('button')
       jump.className = 'open-source'
       jump.innerHTML = icon('code')
@@ -162,6 +202,7 @@ export function inspector(events: PanelEvents) {
       row.append(button, jump)
       list.append(row)
     }
+    showElements(demo.elements ?? [])
     translate()
   }
 
@@ -173,6 +214,11 @@ export function inspector(events: PanelEvents) {
       return
     }
     rows.forEach((button, part) => {
+      if ('label' in part) {
+        if (!headings.get(part.section)?.open) return
+        const label = part.label()
+        if (button.textContent !== label) button.textContent = label
+      }
       const hidden = !part.bounds()
       if (button.disabled !== hidden) button.disabled = hidden
     })
@@ -188,7 +234,13 @@ export function inspector(events: PanelEvents) {
     const part = hovered ?? selected
     const bounds = part?.bounds()
     if (part && bounds)
-      rects.push([bounds.x, bounds.y + navHeight, bounds.width, bounds.height, colors[part.kind]])
+      rects.push([
+        bounds.x,
+        bounds.y + navHeight,
+        bounds.width,
+        bounds.height,
+        colors['kind' in part ? part.kind : '3D UI'],
+      ])
     const key = rects.join()
     if (lastDraw === key) return
     lastDraw = key

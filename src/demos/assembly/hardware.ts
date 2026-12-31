@@ -276,6 +276,35 @@ function stator(b: Body) {
   })
 }
 
+// 滚珠夹在内外圈之间。保持架的开口正对每颗滚珠。
+function bearing(b: Body) {
+  b.ring(19, 33, 0, 21, steel, 1.6)
+  b.ring(20, 24, -0.6, 2, silver, 0.6)
+  b.ring(27, 29, -0.4, 1, iron, 0.3)
+  b.ring(30, 32, 2, 19, gunmetal)
+  b.ring(53, 68, 0, 21, steel, 1.8)
+  b.ring(65, 69, 3, 18, gunmetal, 0.9)
+  b.ring(55, 58, -0.6, 1, silver, 0.5)
+  b.ring(60, 63, -0.4, 2, iron, 0.4)
+  repeat(12, (a) => {
+    const web = a + 15 * deg
+    b.ring(32, 54, 5, 16, copper, 1, web, 4 * deg)
+    b.ring(60, 63, -0.7, 0.5, cyan, 0.4, web, 14 * deg)
+  })
+}
+
+function balls() {
+  const steel = new T.MeshStandardMaterial({ color: 0xe6e9ec, metalness: 0.38, roughness: 0.22 })
+  const spheres = new T.InstancedMesh(new T.SphereGeometry(9.5, 20, 14), steel, 12)
+  repeat(spheres.count, (angle, i) => {
+    spheres.setMatrixAt(
+      i,
+      new T.Matrix4().makeTranslation(43 * Math.cos(angle), 43 * Math.sin(angle), -10.5),
+    )
+  })
+  return spheres
+}
+
 function housing(b: Body) {
   b.ring(16, 150, 5, 27, iron, 2)
   b.ring(130, 160, 1, 12, steel, 1.5)
@@ -322,29 +351,56 @@ export function driveHardware(parent: T.Group) {
     emissive: 0x12dcff,
     emissiveIntensity: 0.85,
   })
-  const groups = [bezel, rotor, stator, housing].map((build) => {
+  const marker = new T.MeshStandardMaterial({
+    color: 0xff782c,
+    emissive: safety,
+    emissiveIntensity: 0.85,
+  })
+  const rolling = balls()
+  const rings: T.Mesh[] = []
+  const groups = [bezel, rotor, stator, bearing, housing].map((build) => {
     const group = new T.Group()
     const body = new Body()
     build(body)
     group.add(new T.Mesh(body.metal.geometry(), metal))
     if (body.paint.indices.length) group.add(new T.Mesh(body.paint.geometry(), paint))
-    group.add(new T.Mesh(body.lamps.geometry(), lamps))
+    const light = new T.Mesh(body.lamps.geometry(), lamps)
+    rings.push(light)
+    group.add(light)
     if (build === rotor) group.add(new T.Mesh(impeller(), metal))
+    if (build === bearing) group.add(rolling)
     parent.add(group)
     return group
   })
-  const [front, wheel, core, back] = groups
-  function update(spread: number, time: number) {
-    const t = T.MathUtils.clamp(spread, 0, 1)
-    front.position.z = -1.7
-    wheel.position.z = T.MathUtils.lerp(-36, -154, t)
-    core.position.z = T.MathUtils.lerp(-75, -301, t)
-    back.position.z = T.MathUtils.lerp(-126, -518, t)
-    wheel.rotation.z = -0.82 * time
+  const [front, wheel, core, race, back] = groups
+  // 用各零件的圆柱包围体计算拆解面板的高亮范围。
+  const parts = [wheel, core, race].map((group) => {
+    const box = new T.Box3().setFromObject(group)
+    const radius = Math.max(box.max.x, box.max.y, -box.min.x, -box.min.y)
+    const outline: T.Vector3[] = []
+    repeat(32, (angle) => {
+      for (const z of [box.min.z, box.max.z])
+        outline.push(new T.Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius, z))
+    })
+    return { group, outline }
+  })
+  function update(spread: number, selected: number) {
+    // 每一段都从上一段的背面量起。展开和复位时始终保持轴向间隙。
+    const gap = (delay: number) => T.MathUtils.smoothstep(spread, delay, 1)
+    front.position.z = -2
+    wheel.position.z = -36 - 106 * gap(0)
+    core.position.z = wheel.position.z - 39 - 98 * gap(0.06)
+    race.position.z = core.position.z - 54 - 151 * gap(0.12)
+    back.position.z = race.position.z - 29 - 80 * gap(0.18)
+    wheel.rotation.z = -spread * 2.7
+    race.rotation.z = spread * 0.42
+    for (let i = 1; i <= 3; i++) rings[i].material = i === selected + 1 ? marker : lamps
   }
   update(0, 0)
   return {
     update,
+    groups,
+    parts,
     dispose() {
       if (!groups.length) return
       for (const group of groups) {
@@ -353,7 +409,8 @@ export function driveHardware(parent: T.Group) {
         group.clear()
       }
       groups.length = 0
-      for (const material of [metal, paint, lamps]) material.dispose()
+      rolling.dispose()
+      for (const material of [metal, paint, lamps, marker, rolling.material]) material.dispose()
     },
   }
 }

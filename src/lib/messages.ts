@@ -107,14 +107,17 @@ export const msg = {
 
   // 机械装配台
   assemblyInfo: {
-    en: 'Each instrument is an EUI group. The same groups move into 3D and return to the screen. Drag the timeline to pause and scrub through the animation.',
-    zh: '每组仪表都是一个 EUI 组件。分解时，组件进入 3D 空间，归位后回到屏幕。拖动时间轴可暂停并定位。',
+    en: 'Drag the timeline to pause playback. In the exploded view, drag the background to rotate the view. Click a mode or component name to select it.',
+    zh: '拖动时间轴可暂停动画。在分解视图中，拖动空白处旋转视角，点击模式或部件名称进行选择。',
   },
   instruments: { en: 'Instruments', zh: '仪表组件' },
-  plane: { en: '3D panels', zh: '空间面板' },
-  shaft: { en: 'Turbine assembly', zh: '涡轮总成' },
-  blast: { en: 'Shockwave and sparks', zh: '冲击波与火花' },
+  plane: { en: 'World-space UI', zh: '空间 UI' },
+  shaft: { en: 'Selected component', zh: '选中部件' },
+  readings: { en: 'Simulated readings', zh: '模拟读数' },
+  fields: { en: 'Labels and values', zh: '文字与读数' },
+  picking: { en: 'Picking in 3D', zh: '空间拾取' },
   reassemble: { en: 'Reassembly sequence', zh: '归位顺序' },
+  elements: { en: 'UI elements', zh: '界面组件' },
   timeline: { en: 'Timeline', zh: '时间轴' },
   assemblySource: { en: 'Assembly source code', zh: '装配台源码' },
 

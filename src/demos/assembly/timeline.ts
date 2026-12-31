@@ -1,12 +1,13 @@
 import { group, box, stroke, polygon } from '../../lib/ui'
 import type { Point } from '../../lib/demo'
 import { t } from '../../lib/language'
-import { casing, cyan, dark, orange, white, text, muted } from './instruments'
+import { casing } from './graphics'
+import { cyan, dark, orange, white, text, muted } from './pieces'
 import { cues, phaseAt, dockedCount } from './motion'
 
 const phases = {
   flat: { en: '2D interface', zh: '2D 界面' },
-  burst: { en: 'Separation', zh: '部件分离' },
+  burst: { en: 'Separation', zh: '组件分离' },
   spread: { en: 'Exploded view', zh: '分解视图' },
   return: { en: 'Reassembly', zh: '逐件归位' },
 }

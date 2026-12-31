@@ -1,5 +1,5 @@
 import { MathUtils } from 'three'
-import type { Tile } from './console'
+import type { Tile } from './pieces'
 
 export const cues = { burst: 2.4, hold: 3.55, return: 5.7, lock: 9.82, end: 10 }
 export const phaseAt = (time: number) =>
@@ -14,64 +14,60 @@ export const phaseAt = (time: number) =>
           : 'flat'
 const range = (v: number, start: number, duration: number) =>
   MathUtils.clamp((v - start) / duration, 0, 1)
-// 在毫秒刻度上共用落位时间，避免累加秒数后进度和计数相差一帧。
-const returnTimeMs = (time: number, order: number) => time * 1000 - cues.return * 1000 - order * 230
-const travelMs = 640
-export function dockedCount(time: number, total: number) {
-  let docked = 0
-  while (docked < total && returnTimeMs(time, docked) >= travelMs) docked++
-  return docked
-}
 
 const smooth = (v: number) => v * v * (3 - 2 * v)
 
-/** 时间轴上的每个位置对应唯一一组变换，暂停和拖动不依赖上一帧。 */
-export function separation(time: number, order: number) {
-  const delay = ((order * 7) % 5) * 0.014
-  const t = range(time, cues.burst + delay, 0.98)
-  // 快速释放，末段制动。轻微回弹，角速度随时间衰减。
-  const recoil = Math.sin(t * Math.PI * 2.15) * t * (1 - t) * 0.18
-  const opening = 1 - (1 - t) ** 5 + recoil
-  // #region 按顺序将面板送回原位
-  const elapsed = returnTimeMs(time, order)
-  const u = range(elapsed, 0, travelMs)
-  const returning = smooth(smooth(u))
-  const amount = opening * (1 - returning)
-  const seat = u === 1 ? 0 : Math.sin(Math.PI * range(u, 0.66, 0.34)) * 0.018
-  return {
-    amount,
-    offset: amount - seat,
-    spin: Math.sin(Math.PI * t) * (1 - t) ** 2,
-    impact: seat,
-    dock: range(elapsed, 470, 210),
-  }
-  // #endregion
+// #region 按顺序将组件送回原位
+const travelMs = 600
+function returnProgress(time: number, order: number, total: number, leadMs = 0) {
+  const windowMs = Math.round((cues.lock - cues.return) * 1000) - travelMs
+  const delay = Math.round((order * windowMs) / Math.max(1, total - 1))
+  return range(Math.round(time * 1000) - cues.return * 1000, delay - leadMs, travelMs + leadMs)
 }
 
-export function transform(tile: Tile, time: number, distance: number) {
-  const { root, order, kind, spread } = tile
-  const { amount, offset, spin, impact, dock } = separation(time, order)
-  const [x, y, z, rx, ry, rz] = spread
-  const sign = order % 2 ? 1 : -1
-  const scale = kind === 'rotor' ? 0.91 : kind === 'dial' ? 0.86 : 0.85
-  const restX = root.x + root.width / 2 - 720,
-    restY = 371 - root.y - root.height / 2
-  const drift = time - cues.hold
-  const turn = drift * 1.03 + order * 2.41
-  const float = kind === 'rotor' ? 0 : amount
-  const kick = kind === 'title' ? 0 : spin * sign
-  const depth = z * offset + 9 * Math.sin(turn) * float + kick * 210
-  // 把设计图上的投影中心反算到不同深度，保留透视缩短和前后遮挡。
+export function dockedCount(time: number, total: number) {
+  let docked = 0
+  while (docked < total && returnProgress(time, docked, total) === 1) docked++
+  return docked
+}
+
+export function separation(time: number, order: number, total: number, leadMs = 0) {
+  const delay = ((order * 7) % 5) * 0.017
+  const t = range(time, cues.burst + delay, 1.02)
+  const opening = 1 - (1 - t) ** 4
+  const returning = smooth(returnProgress(time, order, total, leadMs))
+  const amount = opening * (1 - returning)
+  // 冲量只作用于爆开过程，分解视图中固定每一片的投影。
+  const kick = t * (1 - t) ** 3 * 9
+  return { amount, kick }
+}
+// #endregion
+
+/** 设计坐标以屏幕中心为原点。按深度补偿投影，使文字在不同景深下仍可读。 */
+export function transform(tile: Tile, time: number, distance: number, order: number, total: number) {
+  const { root, target } = tile
+  // 机芯沿轴向收拢需要更大的行程，提前起步，与对应的正面插图同时到位。
+  const motor = tile.id === 'dial.rotor'
+  const { amount, kick } = separation(time, order, total, motor ? 1050 : 0)
+  const [x, y, z, roll, size = 1, pitch = (y - 330) * 0.055, yaw = (720 - x) * 0.035] = target
+  const restX = root.x + root.width / 2 - 720
+  const restY = 371 - root.y - root.height / 2
+  // 顶部标题与底部按钮留出旋转空间，避免扫过导航栏或播放控件。
+  const edge = motor ? 0 : MathUtils.smoothstep(Math.abs(y - 320) + root.height / 2, 205, 285)
+  const turn = (order % 2 ? 1 : -1) * kick * (1 - edge * 0.74)
+  const depth = z * amount + kick * (order % 3 === 0 ? -150 : 180)
   const k = 1 - depth / distance
+  const impulse = 0.046 + (order % 5) * 0.013
+  const pushX = 1 + kick * impulse * (1 - MathUtils.smoothstep(Math.abs(x - 720), 434, 655))
+  const pushY = 1 + kick * MathUtils.lerp(impulse, -0.069, edge)
   return {
-    x: (MathUtils.lerp(restX, x - 720, offset) + Math.sin(turn * 0.7) * 7 * float) * k,
-    y: (MathUtils.lerp(restY, 371 - y, offset) + Math.cos(turn) * 6 * float) * k,
+    x: MathUtils.lerp(restX, x - 720, amount) * k * pushX,
+    y: MathUtils.lerp(restY, 371 - y, amount) * k * pushY,
     z: depth,
-    rx: MathUtils.degToRad(rx * amount + kick * 76 + Math.sin(turn) * float * 3),
-    ry: MathUtils.degToRad(ry * amount - kick * 89 + Math.cos(turn) * float * 5),
-    rz: MathUtils.degToRad(rz * amount + kick * 88 + Math.sin(turn) * float * 2),
-    scale: MathUtils.lerp(1, scale, amount) - impact,
+    rx: MathUtils.degToRad(pitch * amount + turn * 28),
+    ry: MathUtils.degToRad(yaw * amount - turn * 32),
+    rz: MathUtils.degToRad(roll * amount + turn * 31),
+    scale: MathUtils.lerp(1, size, amount) * k,
     amount,
-    dock,
   }
 }

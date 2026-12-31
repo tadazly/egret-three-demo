@@ -122,10 +122,12 @@ export async function checkObjectSources(page) {
     [
       'assembly',
       [
-        "tile('output'",
+        "section('output'",
         'ctx.adapter.createCanvas',
         'driveHardware',
-        'vertexShader',
+        'function readings(',
+        'function caption(',
+        'canvas.hitTest',
         'const returning',
         'function seek',
       ],

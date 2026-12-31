@@ -30,14 +30,21 @@ export interface DemoContext {
   defer(release: () => void): void
 }
 
-export interface Part {
+export interface ElementRef {
+  bounds(): (Point & { width: number; height: number }) | null
+}
+
+export interface Part extends ElementRef {
   name: Phrase
   kind: 'Three' | 'EUI' | '3D UI'
   api: string
   /** 当前示例目录下的源码及对应的 #region 标题。 */
   source: { file: string; section: Section }
-  /** 示例内坐标，用于高亮。 */
-  bounds(): (Point & { width: number; height: number }) | null
+}
+
+export interface SceneElement extends ElementRef {
+  section: Phrase
+  label(): string
 }
 
 export interface Demo {
@@ -53,6 +60,7 @@ export interface Demo {
   hover?(p: Point): string | void
   escape?(): void
   parts: Part[]
+  elements?: SceneElement[]
   /** 当前场景中存活的模型实例数。 */
   instances(): number
   /** 可在本地测试中核对的状态，不含资源对象。 */
