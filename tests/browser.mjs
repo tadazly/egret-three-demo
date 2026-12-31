@@ -6,6 +6,7 @@ import { preview } from 'vite'
 import { checkInspector, checkObjectSources } from './inspector.mjs'
 import { checkRecovery } from './recovery.mjs'
 import { checkLanguage } from './language.mjs'
+import { timeout, viewport } from './display.mjs'
 
 // 通过只读快照取数。所有动作走浏览器真实输入，不借助内部对象改变状态。
 const snapshot = (page) => page.evaluate(() => window.e3aState?.())
@@ -282,10 +283,10 @@ try {
   })
   const page = await browser.newPage({
     locale: 'zh-CN',
-    viewport: { width: 1280, height: 720 },
+    viewport,
     deviceScaleFactor: 1.25,
   })
-  page.setDefaultTimeout(15_000)
+  page.setDefaultTimeout(timeout)
   await run(page, new URL(address))
   console.log('通过  切换回收、画布复用、页面与网络错误检查')
   await page.close()

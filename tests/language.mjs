@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
+import { timeout, viewport } from './display.mjs'
 
-const viewport = { width: 1280, height: 720 }
 const choose = (page, value) => page.locator('.language-picker select').selectOption(value)
 const waitFor = (page, lang) => page.waitForFunction((v) => document.documentElement.lang === v, lang)
 const state = (page) => page.evaluate(() => window.e3aState())
@@ -46,7 +46,7 @@ async function checkDefaults(browser, address) {
 
 export async function checkLanguage(browser, address) {
   const page = await browser.newPage({ locale: 'en-US', viewport })
-  page.setDefaultTimeout(15000)
+  page.setDefaultTimeout(timeout)
   const errors = []
   const loads = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -66,8 +66,8 @@ export async function checkLanguage(browser, address) {
     const canvas = await page.locator('canvas').elementHandle()
     const first = await state(page)
     await page.mouse.click(
-      (first.pause.x * 1280) / 1440,
-      ((first.pause.y + first.navHeight) * 1280) / 1440,
+      (first.pause.x * viewport.width) / first.width,
+      ((first.pause.y + first.navHeight) * viewport.width) / first.width,
     )
     const paused = await state(page)
     assert.equal(paused.paused, true)

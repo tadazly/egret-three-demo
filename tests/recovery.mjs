@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
+import { recoveryViewport, timeout } from './display.mjs'
 
 /** 隔离预期中的网络失败，常规流程仍将任何 4xx 和控制台错误视为失败。 */
 export async function checkRecovery(browser, address) {
-  const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1366, height: 768 } })
-  page.setDefaultTimeout(15_000)
+  const page = await browser.newPage({ locale: 'zh-CN', viewport: recoveryViewport })
+  page.setDefaultTimeout(timeout)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   const url = new URL(address)
