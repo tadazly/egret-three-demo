@@ -72,6 +72,19 @@
         margin: 6px 0;
         color: #394969;
       }
+      summary {
+        color: #1658e4;
+        cursor: pointer;
+        width: fit-content;
+      }
+      pre {
+        padding: 18px;
+        border-radius: 8px;
+        background: #f1f5fd;
+        font: 14px/1.6 Consolas, monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
       :root:lang(en) [data-copy='zh'],
       :root:lang(zh) [data-copy='en'] {
         display: none;
@@ -85,8 +98,25 @@
         <div class="language-picker"></div>
         <a href="./"><span data-copy="en">Back to examples</span><span data-copy="zh">返回示例</span></a>
       </nav>
+      <h1 data-copy="en" lang="en">Credits and licenses</h1>
+      <h1 data-copy="zh" lang="zh-CN">素材与许可</h1>
+      <section id="license">
+        <p data-copy="en">
+          The MIT License applies to the original example code. The E3A runtime, third-party libraries,
+          and models retain their own licenses.
+        </p>
+        <p data-copy="zh">
+          本项目的原创示例代码采用 MIT 许可证。随附的 E3A 运行时、第三方库和模型保留各自的许可。
+        </p>
+        <details>
+          <summary>
+            <span data-copy="en">Read the MIT License</span>
+            <span data-copy="zh">查看 MIT 许可证全文</span>
+          </summary>
+          <pre lang="en"></pre>
+        </details>
+      </section>
       <article data-copy="en" lang="en">
-        <h1>Credits and licenses</h1>
         <section>
           <h2>Robot Stage <span>RobotExpressive.glb</span></h2>
           <p>
@@ -166,7 +196,6 @@
         </section>
       </article>
       <article data-copy="zh" lang="zh-CN">
-        <h1>素材与许可</h1>
         <section>
           <h2>机器人剧场 <span>RobotExpressive.glb</span></h2>
           <p>

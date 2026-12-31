@@ -23,4 +23,6 @@ npm ci
 npm run dev
 ```
 
-[Third-party licenses and asset credits](https://tadazly.github.io/egret-three-demo/credits.html)
+## License
+
+The original example code is licensed under [MIT](LICENSE). [Third-party licenses and asset credits](https://tadazly.github.io/egret-three-demo/credits.html)

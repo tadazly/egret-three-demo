@@ -23,4 +23,6 @@ npm ci
 npm run dev
 ```
 
-[第三方许可与素材来源](https://tadazly.github.io/egret-three-demo/credits.html)
+## 许可
+
+原创示例代码采用 [MIT 许可证](LICENSE)。[第三方许可与素材来源](https://tadazly.github.io/egret-three-demo/credits.html)

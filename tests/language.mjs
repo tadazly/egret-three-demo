@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { timeout, viewport } from './display.mjs'
 
 const choose = (page, value) => page.locator('.language-picker select').selectOption(value)
@@ -30,7 +31,7 @@ async function checkDefaults(browser, address) {
       await waitFor(page, expected)
       assert.equal(await page.locator('article:visible').count(), 1)
       assert.equal(
-        await page.locator('article:visible h1').textContent(),
+        await page.locator('h1:visible').textContent(),
         expected === 'en' ? 'Credits and licenses' : '素材与许可',
       )
       await choose(page, expected === 'en' ? 'zh' : 'en')
@@ -105,9 +106,15 @@ export async function checkLanguage(browser, address) {
     await credits.waitForLoadState('domcontentloaded')
     await waitFor(credits, 'zh-CN')
     assert.equal(await credits.title(), '素材与许可 · E3A')
+    await credits.getByText('查看 MIT 许可证全文', { exact: true }).click()
+    const license = credits.locator('#license pre')
+    assert.ok(await license.isVisible())
+    assert.equal(await license.textContent(), readFileSync(new URL('../LICENSE', import.meta.url), 'utf8'))
     await choose(credits, 'auto')
     await waitFor(page, 'en')
     assert.equal(await credits.title(), 'Credits and licenses · E3A')
+    assert.ok(await credits.getByText('Read the MIT License', { exact: true }).isVisible())
+    assert.ok(await license.isVisible())
     await credits.close()
     await page.bringToFront()
     await page.keyboard.press('Escape')
